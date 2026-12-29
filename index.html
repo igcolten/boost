@@ -397,7 +397,16 @@ grape:['Grape','#dcc2ff','#4b1d8f','#2c0f5a','#b78bff','#ff8a5c'],cherry:['Cherr
 sky:['Sky','#bfe3ff','#1f4e79','#122f4b','#7dbdf0','#ffb84d'],royal:['Royal','#a9bcff','#1f2f8f','#131d5c','#7a93ff','#ffcf4a'],lavender:['Lavender','#e3d7ff','#483880','#30255a','#b9a5f0','#ff9fb0'],berry:['Berry','#f5a8e0','#6a1467','#3f0a3e','#e070cc','#ffb84d'],hot:['Hot pink','#ff8cc3','#7a0f4a','#48072b','#ff5fa8','#ffcf4a'],coral:['Coral','#ffa595','#7d2a24','#4a1512','#ff8573','#4fc9c0'],orange:['Tangerine','#ffb04a','#7a3304','#451c02','#ff9330','#8a63ff'],lemon:['Lemon','#fff07a','#4d4408','#2c2704','#d9c93a','#ff8a5c'],apple:['Green Apple','#a8e88a','#1f5220','#112f12','#6cc65a','#ff7a6b'],teal:['Teal','#8fd9d3','#124a4d','#092c2e','#4db3ad','#ffb84d'],ice:['Ice','#d5f3fa','#24505e','#143039','#8accdd','#ff9f78'],wine:['Wine','#e8b4c0','#5c1530','#360a1b','#c97088','#f0c75e'],sand:['Sand','#f3e3c3','#5a4a2c','#352b18','#d3b987','#5fb8b0'],mono:['Silver','#dcdfe4','#2c2f36','#1a1c21','#a3a9b5','#ff8a5c'],
 sun:['Colten’s Sunrise Orange','#ff8a1f','#41454d','#2b2e34','#b9bec7','#ff6a00'],ocean:['Cierra’s Ocean Blue','#86dcff','#0b3f73','#08284a','#58b2f2','#ff8a5c']};
 // raise with every change, together with the number in sw.js
-const VER=22;let updates=null;
+const VER=23;let updates=null;
+// Visit counter: tells GoatCounter that somebody opened Boost, and nothing from the budget.
+// A plain ping instead of their script, so no outside code runs next to anyone's numbers.
+let pinged=0;
+function visit(){
+  if(location.hostname!=='igcolten.github.io'||window.top!==window||!S.set||S.set.count===false||document.hidden||Date.now()-pinged<4*36e5)return;
+  pinged=Date.now();let from='';try{const u=new URL(document.referrer);if(u.host!==location.host)from=u.origin}catch(e){}
+  const i=new Image();i.referrerPolicy='origin';i.src='https://igcolten.goatcounter.com/count?'+new URLSearchParams({p:'/boost',t:'Boost',...(from?{r:from}:{}),s:screen.width+','+screen.height+','+(devicePixelRatio||1),...(navigator.webdriver?{b:153}:{}),rnd:Math.random().toString(36).slice(2,8)});
+}
+document.addEventListener('visibilitychange',()=>visit());
 let look;
 const early=()=>{let k;try{k=JSON.parse(localStorage.getItem('boost-look')||'{}').pal}catch(e){}k=k||new URLSearchParams(location.search).get('c');return Object.hasOwn(PAL,k)?k:'sun'};
 function theme(){
@@ -484,7 +493,7 @@ you:()=>`<div class="card sum">${inp('Name','s-name','data-o="name"',s.name||'',
 colors:()=>`<div class="card sum">${pick(PAL[s.pal]?s.pal:'sun')}<div class="move" style="grid-template-columns:repeat(3,minmax(0,1fr))" role="group" aria-label="Light or dark">${[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([k,t])=>`<label class="chip" style="font-size:15px"><input type="radio" name="mode" data-o="mode" value="${k}" ${(s.mode||'auto')===k?'checked':''}>${t}</label>`).join('')}</div></div>`,
 icon:()=>iconCard(),
 fun:()=>`<div class="card">${tog('yay',s.yay!==false,'Celebrations','When you save money or pay a bill')}${tog('intro',s.intro!==false,'Opening animation','Plays when you open Boost. Tap to skip it')}${tog('sound',!!s.sound,'Sound','A little chime with each celebration')}<button class="pill" data-a="tryYay" style="margin-top:8px">Show me a celebration</button> <button class="pill" data-a="playIntro" style="margin-top:8px">Play the opening</button></div>`,
-data:()=>`<div class="card sum"><p>${local?'Saved in this browser on this device, and nobody else can see it. Clearing your browser data erases it, so download a backup now and then.':'Saved to your account. People you share the link with keep their own and can’t see yours.'}</p><claude-share hidden><button class="pill" style="width:100%">Share Boost with friends</button></claude-share>${window.claude?'':'<button class="pill" data-a="share">Share Boost with friends</button>'}${dl?'<button class="pill" data-a="backup">Download a backup</button>':''}<button class="pill" data-a="restore">Restore a backup</button>${ui.sure?'<p role="alert"><b>Erase every budget, goal, card and purchase? This can’t be undone.</b></p><div class="ctl"><button class="pill" data-a="keep">Keep everything</button><button class="big r" data-a="wipe" style="height:44px">Erase it all</button></div>':'<button class="x" data-a="erase" style="color:var(--red)">Start over</button>'}</div>`,
+data:()=>`<div class="card sum"><p>${local?'Saved in this browser on this device, and nobody else can see it. Clearing your browser data erases it, so download a backup now and then.':'Saved to your account. People you share the link with keep their own and can’t see yours.'}</p><claude-share hidden><button class="pill" style="width:100%">Share Boost with friends</button></claude-share>${window.claude?'':'<button class="pill" data-a="share">Share Boost with friends</button>'}${dl?'<button class="pill" data-a="backup">Download a backup</button>':''}<button class="pill" data-a="restore">Restore a backup</button>${window.claude?'':tog('count',s.count!==false,'Count my visits','Boost counts how many people open it. Your name and budget are never sent')}${ui.sure?'<p role="alert"><b>Erase every budget, goal, card and purchase? This can’t be undone.</b></p><div class="ctl"><button class="pill" data-a="keep">Keep everything</button><button class="big r" data-a="wipe" style="height:44px">Erase it all</button></div>':'<button class="x" data-a="erase" style="color:var(--red)">Start over</button>'}</div>`,
 updates:()=>`<div class="card sum"><p>Boost updates by itself. If something new hasn’t shown up yet, check here.</p><button class="pill" data-a="updates">Check for updates</button><small>Version ${VER}</small></div>`,
 help:()=>`<div class="card">${HELP.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`}[k]();
   return `<section class="pad" style="padding-bottom:14px"><button class="back" data-a="set" data-id=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Settings</button><h1>${SETS[k][1]}</h1></section><section class="pad" style="padding-top:0"><div class="one">${body}</div></section>`;
@@ -677,7 +686,7 @@ if(navigator.standalone)document.documentElement.classList.add('app');
 function render(){
   theme();
   if(S.set?.intro===false&&$('intro')?.classList.contains('hold'))boostIntro.gone();if(S.set||phase==='off')boostIntro.go();
-  const M=$('main'),y=M.scrollTop,a=document.activeElement,ready=S.set&&plan(cur());
+  const M=$('main'),y=M.scrollTop,a=document.activeElement,ready=S.set&&plan(cur());if(ready)visit();
   $('app').className=ready?(ui.tab==='settings'?'nofab':''):'solo';
   if(!ready){M.dataset.k='';M.classList.remove('go')}
 
@@ -789,7 +798,7 @@ function readBackup(o){
   L(o.cards,K,c=>({name:t(c.name,24),bal:n(c.bal),limit:n(c.limit),next:DA.test(c.next)?c.next:today(),cyc:[7,14,30].includes(c.cyc)?c.cyc:14,col:n(c.col)&3,at:n(c.at),pays:(c.pays||[]).filter(p=>DA.test(p.date)).slice(-40).map(p=>({date:p.date,amt:n(p.amt),full:!!p.full,late:!!p.late}))})).forEach(([k,v])=>ops.push(['cards',k,v]));
   L(o.paid,MO,p=>Object.fromEntries(L(p,K,x=>({d:DA.test(x.d)?x.d:today(),c:id(x.c)})))).forEach(([k,v])=>ops.push(['paid',k,v]));
   L(o.tx,K,x=>DA.test(x.date)?{date:x.date,month:x.date.slice(0,7),env:id(x.env),card:id(x.card),amt:n(x.amt),who:t(x.who),at:n(x.at)}:null).forEach(([k,v])=>v&&ops.push(['tx',k,v]));
-  ops.push(['set','',{cur:CUR.includes(o.set.cur)?o.set.cur:'$',early:n(o.set.early),name:t(o.set.name,24),...(o.set.bud?{bud:t(o.set.bud,14)}:{}),pal:PAL[o.set.pal]?o.set.pal:'sun',mode:['light','dark'].includes(o.set.mode)?o.set.mode:'auto',sound:!!o.set.sound,yay:o.set.yay!==false,intro:o.set.intro!==false,since:DA.test(o.set.since)?o.set.since:today()}]);
+  ops.push(['set','',{cur:CUR.includes(o.set.cur)?o.set.cur:'$',early:n(o.set.early),name:t(o.set.name,24),...(o.set.bud?{bud:t(o.set.bud,14)}:{}),pal:PAL[o.set.pal]?o.set.pal:'sun',mode:['light','dark'].includes(o.set.mode)?o.set.mode:'auto',sound:!!o.set.sound,count:o.set.count!==false,yay:o.set.yay!==false,intro:o.set.intro!==false,since:DA.test(o.set.since)?o.set.since:today()}]);
   return ops;
 }
 $('file').addEventListener('change',async e=>{

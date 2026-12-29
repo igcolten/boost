@@ -5,11 +5,11 @@
 <script>
 // iPhone starts a new icon at this page's address, so the address becomes Boost itself with the budget after the #.
 // Other phones use the install file instead.
-const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,app='/boost/',b=/^#b=[\w-]+$/.test(location.hash)?location.hash:'';
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,app='/boost/?i=3',b=/^#b=[\w-]+$/.test(location.hash)?location.hash:'';
 document.documentElement.className=(ios?'ios':'other')+(b?' has':'');
 if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)location.replace(app+b);
 else if(ios)history.replaceState(null,'',app+b);
-else{const l=document.createElement('link');l.rel='manifest';l.href='/boost/manifest.json?v=3';document.head.append(l)}
+else{const l=document.createElement('link');l.rel='manifest';l.href='/boost/manifest.json?v=4';document.head.append(l)}
 </script>
 <style>@font-face{font-family:Figtree;font-weight:400 700;src:url(/boost/fonts/figtree.woff2) format('woff2')}@font-face{font-family:Gabarito;font-weight:600 700;src:url(/boost/fonts/gabarito.woff2) format('woff2')}
 body{margin:0;min-height:100vh;box-sizing:border-box;padding:calc(32px + env(safe-area-inset-top)) 24px 40px;background:#e4e7eb;color:#3a3e46;font:500 18px/1.4 Figtree,system-ui,sans-serif;text-align:center}main{max-width:400px;margin:auto}img{width:120px;height:120px;border-radius:28px;box-shadow:0 14px 30px -12px #3a3e46}h1{font:700 32px/1.1 Gabarito,system-ui,sans-serif;margin:22px 0 18px}

@@ -11,7 +11,7 @@ const I=(n,x={})=>({src:`icon-${n}.png${V}`,sizes:`${n}x${n}`,type:'image/png',.
 (async()=>{const b=await chromium.launch(),p=await b.newPage();
 for(const n of[180,192,512]){await p.setViewportSize({width:n,height:n});await p.setContent(`<style>body{margin:0}svg{display:block;width:${n}px;height:${n}px}</style>${svg}`);await p.screenshot({path:at(`icon-${n}.png`)})}
 await b.close();
-fs.writeFileSync(at('manifest.json'),JSON.stringify({name:'Boost',short_name:'Boost',description:'Know what you can spend today, and get to your goals sooner.',id:'./',start_url:'./',scope:'./',display:'standalone',background_color:'#e4e7eb',theme_color:'#e4e7eb',icons:[I(192),I(512),I(512,{purpose:'maskable'})]}));
+fs.writeFileSync(at('manifest.json'),JSON.stringify({name:'Boost',short_name:'Boost',description:'Know what you can spend today, and get to your goals sooner.',id:'./',start_url:'./?i=3',scope:'./',display:'standalone',background_color:'#e4e7eb',theme_color:'#e4e7eb',icons:[I(192),I(512),I(512,{purpose:'maskable'})]}));
 fs.writeFileSync(at('icon.html'),`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Boost</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-title" content="Boost"><meta name="application-name" content="Boost"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#e4e7eb">
@@ -19,11 +19,11 @@ fs.writeFileSync(at('icon.html'),`<!DOCTYPE html>
 <script>
 // iPhone starts a new icon at this page's address, so the address becomes Boost itself with the budget after the #.
 // Other phones use the install file instead.
-const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,app='${BASE}',b=/^#b=[\\w-]+$/.test(location.hash)?location.hash:'';
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,app='${BASE}?i=3',b=/^#b=[\\w-]+$/.test(location.hash)?location.hash:'';
 document.documentElement.className=(ios?'ios':'other')+(b?' has':'');
 if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)location.replace(app+b);
 else if(ios)history.replaceState(null,'',app+b);
-else{const l=document.createElement('link');l.rel='manifest';l.href='${BASE}manifest.json${V}';document.head.append(l)}
+else{const l=document.createElement('link');l.rel='manifest';l.href='${BASE}manifest.json?v=4';document.head.append(l)}
 </script>
 <style>@font-face{font-family:Figtree;font-weight:400 700;src:url(${BASE}fonts/figtree.woff2) format('woff2')}@font-face{font-family:Gabarito;font-weight:600 700;src:url(${BASE}fonts/gabarito.woff2) format('woff2')}
 body{margin:0;min-height:100vh;box-sizing:border-box;padding:calc(32px + env(safe-area-inset-top)) 24px 40px;background:#e4e7eb;color:#3a3e46;font:500 18px/1.4 Figtree,system-ui,sans-serif;text-align:center}main{max-width:400px;margin:auto}img{width:120px;height:120px;border-radius:28px;box-shadow:0 14px 30px -12px #3a3e46}h1{font:700 32px/1.1 Gabarito,system-ui,sans-serif;margin:22px 0 18px}

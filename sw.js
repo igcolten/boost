@@ -1,6 +1,6 @@
 // Opens instantly and works offline: the app's own files come from the saved copy, which changes only with this number.
 // Raise it here and in index.html (VER) with every change.
-const C='boost-19',FILES=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png','fonts/figtree.woff2','fonts/gabarito.woff2'];
+const C='boost-20',FILES=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png','fonts/figtree.woff2','fonts/gabarito.woff2'];
 // the ?v= gets past copies that GitHub or the browser may still be holding on to
 const fresh=async c=>{await Promise.all(FILES.map(async f=>{const r=await fetch(f+'?v='+C,{cache:'reload'});if(!r.ok)throw Error(f);await c.put(f,r)}))};
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(fresh))});

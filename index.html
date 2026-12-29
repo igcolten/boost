@@ -20,7 +20,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif,"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji";text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:none;font-variant-numeric:tabular-nums;overflow:hidden}
+body{margin:0;background-color:var(--top,var(--bg));color:var(--ink);font:500 16px/1.4 Figtree,system-ui,sans-serif,"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji";text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;font-synthesis:none;font-variant-numeric:tabular-nums;overflow:hidden}
 h1,h2,h3,p{margin:0}h1{font:700 34px/1.05 var(--num)}h2{font:600 20px/1.2 var(--num)}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid #7a5cff;outline-offset:2px}
@@ -28,7 +28,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 small{font-size:14px;color:var(--mute)}
 #app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
 #app.solo nav{display:none}
-main{overflow-y:auto;scrollbar-width:thin}
+main{overflow-y:auto;scrollbar-width:thin;background:var(--bg)}
 .pad{padding:20px max(20px,calc((100% - 1000px)/2))}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .pill{height:44px;padding:0 18px;border-radius:22px;background:var(--lav);font-weight:700;white-space:nowrap}
@@ -84,7 +84,7 @@ dialog form{padding:14px 20px 20px;display:grid;gap:12px}dialog .top{margin:-14p
 .del{height:44px;font-size:22px;color:var(--mute)}
 button,label,select,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:active{transform:scale(.97)}main{overscroll-behavior:contain;padding-bottom:84px}.solo main{padding-bottom:0}
-main>section:first-child:not(.pad),.setup>.hero{padding-top:env(safe-area-inset-top)}main>.pad:first-child{padding-top:calc(20px + env(safe-area-inset-top))}nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}dialog form{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+main>section:first-child:not(.pad),.setup>.hero{padding-top:env(safe-area-inset-top)}main>.pad:first-child{padding-top:calc(20px + env(safe-area-inset-top))}html.app main>section:first-child>.pad:first-child{padding-top:30px}nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}dialog form{padding-bottom:max(20px,env(safe-area-inset-bottom))}
 @keyframes in{from{opacity:.75;translate:0 5px}}main.go>*{animation:in .13s ease-out}
 @keyframes up{from{translate:0 48px}}dialog[open]{animation:up .16s cubic-bezier(.2,.8,.3,1)}
 @keyframes drop{to{translate:var(--x) 90vh;rotate:var(--r);opacity:0}}.bit{position:fixed;z-index:9;top:18%;left:50%;width:9px;height:15px;pointer-events:none;animation:drop 1.5s cubic-bezier(.2,.5,.6,1) forwards}
@@ -153,7 +153,7 @@ details{border-bottom:1px solid var(--line)}details:last-child{border:0}summary{
 @keyframes lift{to{transform:translateY(calc(-100% - 80px));visibility:hidden}}@keyframes rays{from{rotate:-50deg;opacity:0}}@keyframes turn{from{transform:rotate(-140deg);opacity:0}}
 @keyframes rev{0%{transform:rotate(-125deg) scale(1)}62%{transform:rotate(74deg) scale(1)}76%{transform:rotate(50deg) scale(1)}90%{transform:rotate(58deg) scale(1)}100%{transform:rotate(58deg) scale(0)}}
 @keyframes pop{from{transform:scale(0)}}@keyframes rise{from{transform:translateY(60px) rotate(12deg);opacity:0}}
-#intro.hold{background:var(--bg)}#intro.hold,#intro.hold *,#intro.hold .rays::before{animation-play-state:paused!important}#intro.hold>*,#intro.hold::after{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){body:has(>#intro:not(.hold)){background-color:var(--sun)}}#intro.hold{background:var(--bg)}#intro.hold,#intro.hold *,#intro.hold .rays::before{animation-play-state:paused!important}#intro.hold>*,#intro.hold::after{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#intro{display:none}}
 @supports not (color:light-dark(#fff,#000)){:root{--bg:color-mix(in srgb,var(--tint) 13%,#fff);--card:#fff;--ink:var(--dark);--mute:color-mix(in srgb,var(--dark) 74%,#fff);--lav:color-mix(in srgb,var(--tint) 30%,#fff);--key:color-mix(in srgb,var(--tint) 16%,#fff);--line:color-mix(in srgb,var(--tint) 24%,#fff);--bar:var(--deep);--on:#fff;--red:#b72c0c}:root[data-old=dark]{--bg:color-mix(in srgb,var(--dark) 55%,#06040d);--card:color-mix(in srgb,var(--deep) 62%,#0b0914);--ink:#f6f3ff;--mute:color-mix(in srgb,var(--tint) 22%,#efedf5);--lav:color-mix(in srgb,var(--deep) 87%,#fff);--key:color-mix(in srgb,var(--deep) 88%,#fff);--line:color-mix(in srgb,var(--deep) 84%,#fff);--bar:var(--tint);--on:var(--dark);--red:#ffa287}}
 .addg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.addg button{display:grid;align-content:start;justify-items:start;gap:2px;text-align:left;padding:14px;border-radius:22px;background:var(--card);box-shadow:0 8px 24px -16px color-mix(in srgb,var(--dark) 45%,transparent);line-height:1.25}.addg span{font-size:32px;line-height:1.2}.addg b{font-size:17px}.addg small{font-weight:500}
@@ -284,7 +284,7 @@ function vToday(){
   for(let d=c.from;d<=c.day;d++){run-=by[d]||0;path+=` L${X(d)} ${Y(run)}`}
   const x=X(c.day)/10,safe=Math.floor(Math.abs(c.safe)/100)*100,mo=show(m,{month:'short'}),a=c.ahead,tight=[...c.envs].filter(e=>e.r>.8||e.left<0).sort((p,q)=>q.r-p.r)[0];
   const nx=shift(m,1),mine=billList(m),soon=[...mine,...billList(nx).filter(b=>b.by<=dayAdd(today(),10))].filter(b=>!b.paid).slice(0,6),H=now().getHours(),done=mine.filter(b=>b.paid).length;
-  return `<section class="hero"><div class="pad"><div class="row" style="font-weight:600"><span style="font:600 20px/1.2 var(--num)">${H<12?'Good morning':H<18?'Good afternoon':'Good evening'}${S.set.name?', '+h(S.set.name):''}</span><span>${c.days===1?'Last day':c.days+' days left'}</span></div>
+  return `<section class="hero"><div class="pad"><div class="row" style="font-weight:600;align-items:start"><span style="font:600 20px/1.2 var(--num)">${H<12?'Good morning':H<18?'Good afternoon':'Good evening'}${S.set.name?', '+h(S.set.name):''}</span><span style="flex:none;text-align:right;line-height:1.25"><b style="font:700 20px/1.2 var(--num)">${h(show(today(),{month:'short',day:'numeric'}))}</b><br><small style="color:inherit">${c.days===1?'Last day this month':c.days+' days left this month'}</small></span></div>
 ${c.blank?`<h1 style="margin-top:22px">Spent this month</h1><div class="today"><b>${f(c.spent,0)}</b></div><p>Add what you make and this shows how much you can spend each day.</p><button class="big v" data-a="add" style="margin:18px 0 26px">Add something</button>${empty()?'<p style="margin:-10px 0 22px">Had Boost before? <button class="x" data-a="restore" style="text-decoration:underline;padding:0 4px">Restore a backup</button></p>':''}</div></section>`:`<h1 style="margin-top:22px">${c.safe<0?'Over for today by':'You can still spend today'}</h1>
 <div class="today"><b>${f(safe,0)}</b><p><b>${f(c.left)}</b><br>${c.left<0?'over this month':'left this month'}</p></div>
 <p>${!c.flex&&c.envs.length?'Give your envelopes some money in Plan to get a daily number.':Math.abs(a)<100?'Right on an even pace':f(Math.round(Math.abs(a)/100)*100,0)+(a>0?' better than an even pace':' behind an even pace')}</p></div>
@@ -588,6 +588,9 @@ const DO={
 };
 const put1=(id,g)=>run([['goals',id,g]]);
 
+const topColor=()=>{const M=$('main'),x=M.firstElementChild,k=x&&M.scrollTop<x.offsetHeight-20?(x.matches('.hero')?'sun':x.matches('.plan')?'deep':x.matches('.act')?'lav':'bg'):'bg',v='var(--'+k+')',b=document.body.style;if(b.getPropertyValue('--top')!==v)b.setProperty('--top',v)};
+$('main').addEventListener('scroll',topColor,{passive:true});
+if(navigator.standalone)document.documentElement.classList.add('app');
 function render(){
   theme();
   if(S.set?.intro===false&&$('intro')?.classList.contains('hold'))boostIntro.gone();if(S.set||phase==='off')boostIntro.go();
@@ -605,7 +608,7 @@ function render(){
   const H={today:vToday,plan:vPlan,activity:vActivity,goals:vGoals,coach:vCoach,settings:vSettings}[ui.tab]();
   if(H===lastH&&M.dataset.k==='app')return;lastH=H;M.dataset.k='app';M.innerHTML=H;
   if(fresh){fresh=false;M.classList.remove('go');void M.offsetWidth;M.classList.add('go')}
-  M.scrollTop=y;if(key)M.querySelector(key)?.focus({preventScroll:true});else if(fid)$(fid)?.focus({preventScroll:true});else if(fo)M.querySelector(`[name="${fo}"]:checked`)?.focus({preventScroll:true});
+  M.scrollTop=y;topColor();if(key)M.querySelector(key)?.focus({preventScroll:true});else if(fid)$(fid)?.focus({preventScroll:true});else if(fo)M.querySelector(`[name="${fo}"]:checked`)?.focus({preventScroll:true});
   M.querySelectorAll('details').forEach((x,i)=>x.open=!!op[i]);
 }
 

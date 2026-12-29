@@ -170,7 +170,8 @@ const go=()=>{const n=document.getElementById('intro');if(!n||!n.classList.conta
 const arm=n=>{n.onclick=gone;n.onanimationend=e=>{if(e.target===n&&e.animationName==='lift')gone()}};
 window.boostIntro={gone,go,play(){gone();const n=P.cloneNode(true);n.classList.remove('hold');arm(n);document.body.prepend(n);t=setTimeout(gone,3200)}};
 P=I.cloneNode(true);arm(I);
-if(v.intro===false||window.claude?.hot?.data?.ui)gone();else if(Array.isArray(v.c))go();else t=setTimeout(go,4000);
+let again=false;try{again=!!sessionStorage.getItem('boost-tab')}catch(e){}
+if(v.intro===false||again||window.claude?.hot?.data?.ui)gone();else if(Array.isArray(v.c))go();else t=setTimeout(go,4000);
 }</script>
 <div id="app" class="solo">
 <main id="main"><div class="pad"><h1>Boost</h1><p id="wait" role="status" style="margin-top:12px">Opening your budget…</p></div></main>
@@ -245,7 +246,7 @@ function calc(m){
   const pace=(day-from+1)/span;
   const envs=p.envs.map(e=>{const bud=Math.round(e.amt*span/N)+(e.move||0),sp=sum(list.filter(t=>t.env===e.id),t=>t.amt);return{...e,bud,sp,left:bud-sp,r:bud>0?sp/bud:sp?2:0}});
   const blank=!p.envs.length&&!p.income&&!list.some(t=>t.amt<0);
-  const flex=envs.length?sum(envs,e=>e.bud):Math.max(0,Math.round((p.income-sum(p.bills,b=>b.amt)-sum(goals(),g=>due(g,m)))*span/N)),spent=sum(list,t=>t.amt),left=flex-spent,days=N-day+1;
+  const flex=p.income?Math.max(0,Math.round((p.income-sum(p.bills,b=>b.amt)-Math.max(p.keep||0,sum(goals(),g=>due(g,m))))*span/N)+sum(p.envs,e=>e.move||0)):sum(envs,e=>e.bud),spent=sum(list,t=>t.amt),left=flex-spent,days=N-day+1;
   const tod=sum(list.filter(t=>t.date===today()&&t.amt>0),t=>t.amt);
   const bills=sum(p.bills,b=>b.amt),gl=sum(goals(),g=>due(g,m)),full=sum(p.envs,e=>e.amt);
   return{blank,p,N,from,span,day,pace,list,envs,flex,spent,left,days,tod,bills,gl,full,free:p.income-bills-gl-full,safe:blank?0:(left+tod)/days-tod,ahead:blank?0:left-flex*(1-pace)};
@@ -264,9 +265,11 @@ function act(msg,ops,yay){
   const back=ops.map(([k,id])=>[k,id,has(k,id)||null]),pre=new Set(yay?wins().filter(w=>w.on).map(w=>w.name):[]);
   run(ops).then(ok=>{if(!ok||!msg)return;undoOps=back;if(yay&&S.set?.yay!==false)setTimeout(()=>celebrate(yay,wins().filter(w=>w.on&&!pre.has(w.name))),40);else toast(msg,true)});
 }
+let busy=0;
 async function run(ops){
-  try{await Promise.all(ops.map(o=>put(...o)));return true}
+  busy++;try{await Promise.all(ops.map(o=>put(...o)));return true}
   catch(e){refused=e?.code==='invalid_argument';toast(e?.code==='quota_exceeded'?'Your storage here is full, so that wasn’t saved.':'That wasn’t saved. Check your connection and try again.');return false}
+  finally{busy--}
 }
 function toast(t,u){const b=$('toast');b.firstElementChild.textContent=t;b.lastElementChild.hidden=!u;b.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>b.hidden=true,7000)}
 const savePlan=(msg,m,fn)=>{const p=structuredClone(plan(m));fn(p);act(msg,[['months',m,p]])};
@@ -287,7 +290,7 @@ function vToday(){
   return `<section class="hero"><div class="pad"><div class="row" style="font-weight:600;align-items:start"><span style="font:600 20px/1.2 var(--num)">${H<12?'Good morning':H<18?'Good afternoon':'Good evening'}${S.set.name?', '+h(S.set.name):''}</span><span style="flex:none;text-align:right;line-height:1.25"><b style="font:700 20px/1.2 var(--num)">${h(show(today(),{month:'short',day:'numeric'}))}</b><br><small style="color:inherit">${c.days===1?'Last day this month':c.days+' days left this month'}</small></span></div>
 ${c.blank?`<h1 style="margin-top:22px">Spent this month</h1><div class="today"><b>${f(c.spent,0)}</b></div><p>Add what you make and this shows how much you can spend each day.</p><button class="big v" data-a="add" style="margin:18px 0 26px">Add something</button>${empty()?'<p style="margin:-10px 0 22px">Had Boost before? <button class="x" data-a="restore" style="text-decoration:underline;padding:0 4px">Restore a backup</button></p>':''}</div></section>`:`<h1 style="margin-top:22px">${c.safe<0?'Over for today by':'You can still spend today'}</h1>
 <div class="today"><b>${f(safe,0)}</b><p><b>${f(c.left)}</b><br>${c.left<0?'over this month':'left this month'}</p></div>
-<p>${!c.flex&&c.envs.length?'Give your envelopes some money in Plan to get a daily number.':Math.abs(a)<100?'Right on an even pace':f(Math.round(Math.abs(a)/100)*100,0)+(a>0?' better than an even pace':' behind an even pace')}</p></div>
+<p>${!c.flex?(c.p.income?'Bills and goals use all of your pay this month.':'Add your pay to get a daily number.'):Math.abs(a)<100?'Right on an even pace':f(Math.round(Math.abs(a)/100)*100,0)+(a>0?' better than an even pace':' behind an even pace')}</p></div>
 <div class="chart"><svg viewBox="0 0 1000 170" preserveAspectRatio="none" role="img" aria-label="Spending money left each day this month, against an even pace"><path d="M0 20L1000 170" stroke="var(--dark)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 8" vector-effect="non-scaling-stroke"/><path d="${path} V170H0Z" fill="var(--deep)"/><path d="${path}" fill="none" stroke="var(--deep)" stroke-width="8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><i style="left:clamp(9px,${x}%,100% - 9px);top:${Y(run)/1.7}%"></i></div>
 <div class="axis">${x>22?`<span style="left:24px">${mo} ${c.from}</span>`:''}<span style="left:clamp(48px,${x}%,100% - 48px);translate:-50%">Today</span>${x<78?`<span style="right:24px">${mo} ${c.N}</span>`:''}</div></section>`}
 <section class="pad cols" style="gap:14px"><div class="stack">${coach(c)}${road()}
@@ -412,7 +415,7 @@ function advise(){
   const envs=plan(cur()).envs.length?plan(cur()).envs:IDEA.map(name=>({id:uid(),name,emo:guess(name),amt:0})),keep=envs.map(e=>W[e.name.trim().toLowerCase()]?0:e.amt),K=sum(keep,x=>x),own=K>0&&K<L*.5&&keep.some(x=>!x),E=(()=>{if(!own)return split(envs.map(e=>e.name),L);const q=envs.filter((e,i)=>!keep[i]),v=split(q.map(e=>e.name),L-K);let j=0;return keep.map(x=>x||v[j++])})(),lim=sum(cards(),c=>c.limit),cyc=Math.round(L*14/(365/12)),cap=lim?Math.round(lim*.3):0;
   return{inc,bills,R,gs,gm,G,cushion,L,envs,E,lim,cyc,cap,over:bills-inc};
 }
-const HELP=[['How is today’s number worked out?','Boost starts with your pay, takes out bills and goals, and shares the rest across the days left. Once you add envelopes, it uses those instead: take your envelopes for the month, subtract what you’ve spent, and share the rest across the days left. Spend less today and tomorrow’s number goes up.'],['What’s an envelope?','A monthly amount for one kind of spending, like groceries. If one runs low, open it and move money in from another. Your total stays the same.'],['Why doesn’t paying my card change today’s number?','Card purchases count on the day you buy. Paying the card later just clears the balance, so nothing is counted twice.'],['What does Boost do on a goal?','It adds extra money on top of your monthly amount. It can come from an envelope with room to spare or from extra money you earned.'],['I overspent. What now?','It happens. Move a little from an envelope with room, or take a quiet day or two. The daily number adjusts by itself.'],['How do I put this on my home screen?','On iPhone, open the page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome, tap the menu, then Add to Home screen.']];
+const HELP=[['How is today’s number worked out?','Boost starts with your pay, takes out your bills and what you’re saving, then shares what’s left after spending across the days left. Anything you add changes it right away. Envelopes are limits inside that money, so they don’t change the total. Spend less today and tomorrow’s number goes up.'],['What’s an envelope?','A monthly amount for one kind of spending, like groceries. If one runs low, open it and move money in from another. Your total stays the same.'],['Why doesn’t paying my card change today’s number?','Card purchases count on the day you buy. Paying the card later just clears the balance, so nothing is counted twice.'],['What does Boost do on a goal?','It adds extra money on top of your monthly amount. It can come from an envelope with room to spare or from extra money you earned.'],['I overspent. What now?','It happens. Move a little from an envelope with room, or take a quiet day or two. The daily number adjusts by itself.'],['How do I put this on my home screen?','On iPhone, open the page in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome, tap the menu, then Add to Home screen.']];
 const tog=(k,on,t,d)=>`<label class="sw" for="s-${k}"><span><b>${t}</b><br><small>${d}</small></span><input type="checkbox" id="s-${k}" data-o="${k}" ${on?'checked':''}></label>`;
 // four colors show at first; the one in use is always among them
 const pals=k=>{const l=Object.entries(PAL);if(ui.pals)return l;const f=l.slice(0,4);if(!f.some(x=>x[0]===k))f[3]=[k,PAL[k]||PAL.sun];return f};
@@ -429,7 +432,7 @@ ${window.claude?'':iconCard(s.pal||'sun')}<div class="card sum"><h2>You</h2>${in
 <div class="card sum"><h2>Your data</h2><p>${local?'Saved in this browser on this device, and nobody else can see it. Clearing your browser data erases it, so download a backup now and then.':'Saved to your account. People you share the link with keep their own and can’t see yours.'}</p><claude-share hidden><button class="pill" style="width:100%">Share Boost with friends</button></claude-share>${window.claude?'':'<button class="pill" data-a="share">Share Boost with friends</button>'}${dl?'<button class="pill" data-a="backup">Download a backup</button>':''}<button class="pill" data-a="restore">Restore a backup</button>${ui.sure?'<p role="alert"><b>Erase every budget, goal, card and purchase? This can’t be undone.</b></p><div class="ctl"><button class="pill" data-a="keep">Keep everything</button><button class="big r" data-a="wipe" style="height:44px">Erase it all</button></div>':'<button class="x" data-a="erase" style="color:var(--red)">Start over</button>'}</div></div></section>`;
 }
 function vCoach(){
-  if(!ui.calc){const p=plan(cur());ui.calc={pay:plain(p.income),freq:'m',bills:plain(sum(p.bills,b=>b.amt)),mode:'mid'}}
+  if(!ui.calc?.own){const p=plan(cur());ui.calc={pay:plain(p.income),freq:'m',bills:plain(sum(p.bills,b=>b.amt)),mode:ui.calc?.mode||'mid'}}
   const k=ui.calc,sg=(id,t)=>`<button data-a="seg" data-id="${id}" aria-pressed="${ui.seg===id}">${t}</button>`;
   const head=`<section class="hero"><div class="pad" style="padding-bottom:20px"><h1 style="font-size:34px;margin:0">Coach</h1><div class="seg">${sg('calc','How to budget')}${sg('cards','My cards')}</div></div></section>`;
   if(ui.seg==='cards')return head+vCards();
@@ -560,7 +563,7 @@ const DO={
   paid(x){const[m,id]=x.split('|'),b=billList(m).find(y=>y.id===id),t=today(),n=days(t,b.due);act(b.name+(n>0?' paid '+n+(n===1?' day':' days')+' early. Nice':n===0?' paid on time':' paid. Back on track'),[['paid',m,{...S.paid[m],[id]:{d:t,c:b.card||''}}],...cardOps(b.card?{[b.card]:b.amt}:{})],(()=>{const L=billList(m),k=L.filter(y=>y.paid).length;return{title:n>0?'Paid '+n+(n===1?' day':' days')+' early':n===0?'Paid right on time':'Handled',amt:b.amt,neg:1,a:k/L.length,b:(k+1)/L.length,emo:'🧾',line:k+1===L.length?'That’s every '+mName(m)+' bill done. Breathe easy.':b.name+' is done. '+(k+1)+' of '+L.length+' '+mName(m)+' bills paid.'}})())},
   unpaid(){const{m,id}=ui.sheet,x={...S.paid[m]},b=plan(m).bills.find(y=>y.id===id),o=x[id];delete x[id];act(b.name+' is back on the list',[['paid',m,x],...cardOps(o.c?{[o.c]:-b.amt}:{})]);close()},
   seg(id){ui.seg=id;render()},
-  apply(){const a=advise(),p=structuredClone(plan(cur()));p.income=a.inc;const d=a.bills-sum(p.bills,b=>b.amt);if(d>0)p.bills.push({id:uid(),name:'Other bills',amt:d,day:1});if(!p.envs.length)p.envs=a.envs.map(e=>({...e}));p.envs.forEach((e,i)=>e.amt=a.E[i]);act('Your new budget is ready',[['months',cur(),p],...a.gs.map((g,i)=>{const{id,...v}=g;return['goals',id,{...v,monthly:a.gm[i]}]})]);DO.tab('plan')},
+  apply(){const a=advise(),p=structuredClone(plan(cur()));p.income=a.inc;const d=a.bills-sum(p.bills,b=>b.amt);if(d>0)p.bills.push({id:uid(),name:'Other bills',amt:d,day:1});p.keep=a.cushion;if(!p.envs.length)p.envs=a.envs.map(e=>({...e}));p.envs.forEach((e,i)=>e.amt=a.E[i]);ui.calc.own=false;act('Your new budget is ready',[['months',cur(),p],...a.gs.map((g,i)=>{const{id,...v}=g;return['goals',id,{...v,monthly:a.gm[i]}]})]);DO.tab('plan')},
   newCard(){open({t:'card',id:'',name:'',bal:'',limit:'',next:dayAdd(today(),14),cyc:14,col:cards().length%4})},
   card(id){const c=S.cards[id];open({t:'card',id,name:c.name,bal:plain(Math.max(0,c.bal)),limit:plain(c.limit),next:c.next,cyc:c.cyc,col:c.col})},
   payCard(id){open({t:'pay',id,amt:plain(Math.max(0,S.cards[id].bal))})},
@@ -618,7 +621,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
   else if(d.f==='emo'){ui.sheet.emo=t.type==='radio'?t.value:one(t.value);if(t.type==='radio')$('emo').value=t.value;else{if(t.value&&!e.isComposing)t.value=ui.sheet.emo;document.querySelectorAll('#dlg [name=emo]').forEach(x=>x.checked=x.value===ui.sheet.emo)}}
   else if(d.f){const s=ui.sheet,om=s.t==='tx'&&s.date.slice(0,7);s[d.f]=t.value;if(d.f==='date'&&okDate(t.value)&&t.value.slice(0,7)!==om)watch(t.value.slice(0,7));live()}
   else if(d.o){if(d.o!=='name')setOpt(d.o,t)}
-  else if(d.c){ui.calc[d.c]=t.value;$('adv').innerHTML=vAdvice();lastH=''}
+  else if(d.c){ui.calc[d.c]=t.value;if(d.c!=='mode')ui.calc.own=true;$('adv').innerHTML=vAdvice();lastH=''}
 
 
   else if(t.id==='find'){ui.q=t.value;$('list').innerHTML=vList(ui.m||cur());lastH=''}
@@ -697,7 +700,7 @@ function connect2(){
 function readBackup(o){
   if(o?.app!=='boost'||!o.set||!o.months)throw 0;
   const n=x=>Number.isFinite(+x)?Math.round(+x):0,t=(x,l=80)=>String(x??'').slice(0,l),K=/^[\w-]{1,60}$/,MO=/^\d{4}-(0[1-9]|1[0-2])$/,DA=/^\d{4}-(0[1-9]|1[0-2])-\d\d$/,L=(x,r,fn)=>Object.entries(x||{}).filter(([k])=>r.test(k)).map(([k,v])=>[k,fn(v||{})]),nums=x=>Object.fromEntries(L(x,MO,n)),ops=[],id=x=>K.test(x)?x:'';
-  L(o.months,MO,p=>{const r={income:n(p.income),bills:(p.bills||[]).map(b=>({id:id(b.id)||uid(),name:t(b.name),amt:n(b.amt),day:Math.min(31,Math.max(1,n(b.day))),card:id(b.card)})),envs:(p.envs||[]).map(e=>({id:id(e.id)||uid(),emo:one(e.emo),name:t(e.name),amt:n(e.amt),move:n(e.move)}))};if(p.from)r.from=Math.min(31,Math.max(1,n(p.from)));if(p.swept)r.swept=n(p.swept);return r}).forEach(([k,v])=>ops.push(['months',k,v]));
+  L(o.months,MO,p=>{const r={income:n(p.income),bills:(p.bills||[]).map(b=>({id:id(b.id)||uid(),name:t(b.name),amt:n(b.amt),day:Math.min(31,Math.max(1,n(b.day))),card:id(b.card)})),envs:(p.envs||[]).map(e=>({id:id(e.id)||uid(),emo:one(e.emo),name:t(e.name),amt:n(e.amt),move:n(e.move)}))};if(p.from)r.from=Math.min(31,Math.max(1,n(p.from)));if(p.swept)r.swept=n(p.swept);if(p.keep)r.keep=n(p.keep);return r}).forEach(([k,v])=>ops.push(['months',k,v]));
   if(!ops.length)throw 0;
   L(o.goals,K,g=>{const r={name:t(g.name),emo:one(g.emo),target:Math.max(1,n(g.target)),start:n(g.start),monthly:n(g.monthly),paid:nums(g.paid),extra:nums(g.extra),at:n(g.at)};if(MO.test(g.by))r.by=g.by;return r}).forEach(([k,v])=>ops.push(['goals',k,v]));
   L(o.cards,K,c=>({name:t(c.name,24),bal:n(c.bal),limit:n(c.limit),next:DA.test(c.next)?c.next:today(),cyc:[7,14,30].includes(c.cyc)?c.cyc:14,col:n(c.col)&3,at:n(c.at),pays:(c.pays||[]).filter(p=>DA.test(p.date)).slice(-40).map(p=>({date:p.date,amt:n(p.amt),full:!!p.full,late:!!p.late}))})).forEach(([k,v])=>ops.push(['cards',k,v]));
@@ -716,12 +719,18 @@ let held=null;
 function restore(){if(held){const s=held;held=null;try{open(s)}catch(e){close()}}}
 function start(d){
   if(d?.ui){boostIntro.gone();ui={...ui,...d.ui};held=ui.sheet;ui.sheet=null;}
+  try{const t=sessionStorage.getItem('boost-tab');if(t){sessionStorage.removeItem('boost-tab');if(document.querySelector(`nav [data-id="${CSS.escape(t)}"]`))ui.tab=t;setTimeout(()=>toast('Boost just updated itself'),600)}}catch(e){}
   connect();
 }
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({ui}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
-if(!window.claude&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!window.claude&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  const sw=navigator.serviceWorker;let old=!!sw.controller,next=false,asked=Date.now();
+  const swap=()=>{const a=document.activeElement;if(!next||$('dlg').open||$('yay').open||hold||busy||!$('toast').hidden||/^(INPUT|SELECT)$/.test(a?.tagName)&&a.type!=='radio'&&a.type!=='checkbox')return;next=false;try{sessionStorage.setItem('boost-tab',ui.tab)}catch(e){}location.reload()};
+  sw.addEventListener('controllerchange',()=>{if(old){next=true;swap()}old=true});setInterval(swap,1500);
+  sw.register('sw.js',{updateViaCache:'none'}).then(g=>{const ask=()=>{if(!document.hidden&&Date.now()-asked>30000){asked=Date.now();g.update().catch(()=>{})}};document.addEventListener('visibilitychange',ask);setInterval(ask,600000)}).catch(()=>{});
+}
 }
 </script>
 </body>

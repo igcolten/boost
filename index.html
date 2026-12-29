@@ -358,6 +358,8 @@ const FILL=['var(--tint)','var(--sun)','var(--pop)'];
 const PAL={sun:['Sunshine','#ffd02e','#2b1a66','#21144f','#a994ff','#ff7a4d'],ocean:['Cierra Blue','#86dcff','#0b3f73','#08284a','#58b2f2','#ff8a5c'],candy:['Bubblegum','#ffb8d6','#7d1753','#4a0c33','#ff86bb','#8a63ff'],mint:['Mint','#a2ecc9','#0b5247','#07332d','#4fc99c','#ff8a5c'],sunset:['Sunset','#ffb184','#7c2140','#4a1228','#ff9a94','#ffcf4a'],night:['Midnight','#cfd3ff','#23243d','#17182b','#959be8','#ffb84d'],
 grape:['Grape','#dcc2ff','#4b1d8f','#2c0f5a','#b78bff','#ff8a5c'],cherry:['Cherry','#ffa8a8','#8a1226','#4f0814','#ff8088','#ffcf4a'],peach:['Peach','#ffd0b0','#7a3118','#4f1f0e','#ff9f78','#8a63ff'],rose:['Rose','#ffc9d0','#6b2743','#401527','#f0909f','#ffcf4a'],lime:['Lime','#d8f26a','#3a5212','#22330a','#a5cf3c','#ff8a5c'],lagoon:['Lagoon','#8ff0e6','#0a4f5c','#06323b','#3fc4c0','#ff8a7a'],forest:['Forest','#c3dfa2','#234a2c','#142e1b','#86bd78','#ffb84d'],mocha:['Mocha','#ead2b4','#553522','#332013','#cf9f74','#ff8a5c'],gold:['Black & gold','#f0c75e','#242019','#17140f','#d4ac4a','#ff8a5c'],
 sky:['Sky','#bfe3ff','#1f4e79','#122f4b','#7dbdf0','#ffb84d'],royal:['Royal','#a9bcff','#1f2f8f','#131d5c','#7a93ff','#ffcf4a'],lavender:['Lavender','#e3d7ff','#483880','#30255a','#b9a5f0','#ff9fb0'],berry:['Berry','#f5a8e0','#6a1467','#3f0a3e','#e070cc','#ffb84d'],hot:['Hot pink','#ff8cc3','#7a0f4a','#48072b','#ff5fa8','#ffcf4a'],coral:['Coral','#ffa595','#7d2a24','#4a1512','#ff8573','#4fc9c0'],orange:['Tangerine','#ffb04a','#7a3304','#451c02','#ff9330','#8a63ff'],lemon:['Lemon','#fff07a','#4d4408','#2c2704','#d9c93a','#ff8a5c'],apple:['Apple','#a8e88a','#1f5220','#112f12','#6cc65a','#ff7a6b'],teal:['Teal','#8fd9d3','#124a4d','#092c2e','#4db3ad','#ffb84d'],ice:['Ice','#d5f3fa','#24505e','#143039','#8accdd','#ff9f78'],denim:['Denim','#b3c7de','#2b3f5c','#192639','#7f9dc2','#ffab5c'],wine:['Wine','#e8b4c0','#5c1530','#360a1b','#c97088','#f0c75e'],sand:['Sand','#f3e3c3','#5a4a2c','#352b18','#d3b987','#5fb8b0'],mono:['Colten Silver','#dcdfe4','#2c2f36','#1a1c21','#a3a9b5','#ff8a5c']};
+// raise with every change, together with the number in sw.js
+const VER=14;let updates=null;
 let look;
 const early=()=>{let k;try{k=JSON.parse(localStorage.getItem('boost-look')||'{}').pal}catch(e){}k=k||new URLSearchParams(location.search).get('c');return Object.hasOwn(PAL,k)?k:'sun'};
 // the browser reads these when Boost is added to a home screen
@@ -429,6 +431,7 @@ function vSettings(){
 ${window.claude?'':iconCard(s.pal||'sun')}<div class="card sum"><h2>You</h2>${inp('Name','s-name','data-o="name"',s.name||'','maxlength="24"')}<div class="two"><label class="f" for="s-cur">Currency<select class="t" id="s-cur" data-o="cur">${opt(s.cur,CUR.map(c=>[c,c.trim()]))}</select></label><label class="f" for="s-early">Pay bills early by<select class="t" id="s-early" data-o="early">${opt(s.early??5,[[0,'Due date is fine'],[3,'3 days'],[5,'5 days'],[7,'7 days'],[10,'10 days'],[14,'14 days']])}</select></label></div><button class="pill" data-a="income">Change my income</button></div>
 <div class="card"><h2>Animations and sound</h2>${tog('yay',s.yay!==false,'Celebrations','When you save money or pay a bill')}${tog('intro',s.intro!==false,'Opening animation','Plays when you open Boost. Tap to skip it')}${tog('sound',!!s.sound,'Sound','A little chime with each celebration')}<button class="pill" data-a="tryYay" style="margin-top:8px">Show me a celebration</button> <button class="pill" data-a="playIntro" style="margin-top:8px">Play the opening</button></div></div>
 <div class="stack"><div class="card"><h2 style="margin-bottom:4px">Help</h2>${HELP.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
+${updates?`<div class="card sum"><h2>Updates</h2><p>Boost updates by itself. If something new hasn’t shown up yet, check here.</p><button class="pill" data-a="updates">Check for updates</button><small>Version ${VER}</small></div>`:''}
 <div class="card sum"><h2>Your data</h2><p>${local?'Saved in this browser on this device, and nobody else can see it. Clearing your browser data erases it, so download a backup now and then.':'Saved to your account. People you share the link with keep their own and can’t see yours.'}</p><claude-share hidden><button class="pill" style="width:100%">Share Boost with friends</button></claude-share>${window.claude?'':'<button class="pill" data-a="share">Share Boost with friends</button>'}${dl?'<button class="pill" data-a="backup">Download a backup</button>':''}<button class="pill" data-a="restore">Restore a backup</button>${ui.sure?'<p role="alert"><b>Erase every budget, goal, card and purchase? This can’t be undone.</b></p><div class="ctl"><button class="pill" data-a="keep">Keep everything</button><button class="big r" data-a="wipe" style="height:44px">Erase it all</button></div>':'<button class="x" data-a="erase" style="color:var(--red)">Start over</button>'}</div></div></section>`;
 }
 function vCoach(){
@@ -580,6 +583,7 @@ const DO={
   async share(){const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'Boost',url});else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(e){if(e.name!=='AbortError')toast('Copy this link: '+url)}},
   async iconLink(){const u=new URL(`icons/${PAL[S.set.pal]?S.set.pal:'sun'}.html`,location.origin+location.pathname).href;try{await navigator.clipboard.writeText(u);toast('Link copied. Open it in '+(IOS?'Safari':'Chrome'))}catch(e){toast(u)}},
   pals(){ui.pals=!ui.pals;render()},
+  updates(){updates?.()},
   playIntro(){boostIntro.play()},
   tryYay(){undoOps=null;celebrate({title:'Look at you go',amt:5000,a:.35,b:.6,emo:'🎯',line:'This is just a preview. Nothing was saved.'},[]);$('yay').querySelector('[data-a=undo]').remove()},
 
@@ -726,10 +730,24 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({ui}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 if(!window.claude&&'serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
-  const sw=navigator.serviceWorker;let old=!!sw.controller,next=false,asked=Date.now();
-  const swap=()=>{const a=document.activeElement;if(!next||$('dlg').open||$('yay').open||hold||busy||!$('toast').hidden||/^(INPUT|SELECT)$/.test(a?.tagName)&&a.type!=='radio'&&a.type!=='checkbox')return;next=false;try{sessionStorage.setItem('boost-tab',ui.tab)}catch(e){}location.reload()};
-  sw.addEventListener('controllerchange',()=>{if(old){next=true;swap()}old=true});setInterval(swap,1500);
-  sw.register('sw.js',{updateViaCache:'none'}).then(g=>{const ask=()=>{if(!document.hidden&&Date.now()-asked>30000){asked=Date.now();g.update().catch(()=>{})}};document.addEventListener('visibilitychange',ask);setInterval(ask,600000)}).catch(()=>{});
+  const sw=navigator.serviceWorker;let old=!!sw.controller,next=false,asked=0;
+  const swap=()=>{const a=document.activeElement;if(!next||$('dlg').open||$('yay').open||hold||busy||!$('toast').hidden||/^(INPUT|SELECT)$/.test(a?.tagName)&&a.type!=='radio'&&a.type!=='checkbox')return;next=false;reload()};
+  const reload=()=>{try{sessionStorage.setItem('boost-tab',ui.tab)}catch(e){}location.reload()};
+  sw.addEventListener('controllerchange',()=>{if(old&&!done){next=true;swap()}old=true});setInterval(swap,1500);
+  sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+  // ask for the newest version by a one-time address, so an old copy held by GitHub or the browser can't answer
+  let done=false;
+  const get=async f=>{const x=await fetch(f+'?t='+Date.now(),{cache:'no-store'});if(!x.ok)throw 0;return x};
+  const look=async()=>{
+    asked=Date.now();const v=+(await(await get('sw.js')).text()).match(/boost-(\d+)/)?.[1];if(!(v>VER))return false;
+    const page=await(await get('index.html')).text();if(+page.match(/const VER=(\d+)/)?.[1]!==v)return false;
+    const keys=(await caches.keys()).filter(k=>k.startsWith('boost-'));if(!keys.length)return false;
+    for(const k of keys){const c=await caches.open(k);for(const f of['./','index.html'])await c.put(f,new Response(page,{headers:{'content-type':'text/html; charset=utf-8'}}))}
+    sw.getRegistration().then(g=>g?.update()).catch(()=>{});done=true;next=true;return true;
+  };
+  const quietly=()=>{if(!document.hidden&&!done&&Date.now()-asked>20000)look().then(swap).catch(()=>{})};
+  setTimeout(quietly,1500);document.addEventListener('visibilitychange',quietly);setInterval(quietly,300000);
+  updates=async()=>{toast('Checking for updates…');try{if(done||await look()){toast('Update found. Loading it now…');next=false;setTimeout(reload,700)}else toast('You have the newest version')}catch(e){toast(navigator.onLine===false?'You’re offline. Try again when you’re connected.':'Couldn’t check just now. Try again in a minute.')}};
 }
 }
 </script>
